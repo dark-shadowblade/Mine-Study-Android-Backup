@@ -726,6 +726,13 @@ private fun MineStudyApp(latestUpdateVersion: Long) {
         itemKey: String,
         resolveUrl: suspend () -> String?
     ) {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            (context as? Activity)?.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 7103)
+            Toast.makeText(context, "Allow notifications, then tap Download again.", Toast.LENGTH_LONG).show()
+            return
+        }
         val existing = DownloadRepository.list(context).any { record ->
             record.category == category && (record.itemKey == itemKey ||
                 (record.itemKey.isBlank() && record.name.substringBeforeLast('.').equals(title.replace(Regex("[\\\\/:*?\\\"<>|]"), "_").trim(), true)))
